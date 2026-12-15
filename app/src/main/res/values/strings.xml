@@ -1,3 +1,25 @@
 <resources>
     <string name="app_name">PlantTracker</string>
+
+    <!-- Screen titles shown in the top app bar -->
+    <string name="plant_list_title">My plants</string>
+    <string name="plant_detail_title">Plant</string>
+    <string name="plant_form_title">Add or edit plant</string>
+    <string name="care_log_title">Care log</string>
+    <string name="settings_title">Settings</string>
+    <string name="camera_title">Take photo</string>
+
+    <!-- Buttons -->
+    <string name="back">Back</string>
+    <string name="get_started">Get started</string>
+    <string name="add_plant">Add plant</string>
+    <string name="open_plant">Open plant</string>
+    <string name="edit_plant">Edit plant</string>
+    <string name="take_photo">Take photo</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="capture">Capture</string>
+    <string name="show_introduction">Show introduction again</string>
+
+    <string name="onboarding_message">Know when each plant needs water, check if a spot is bright enough, and keep photos of how your plants grow.</string>
 </resources>

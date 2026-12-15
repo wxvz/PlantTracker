@@ -1,0 +1,170 @@
+package com.example.planttracker.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.planttracker.R
+import com.example.planttracker.ui.screens.CameraScreen
+import com.example.planttracker.ui.screens.CareLogScreen
+import com.example.planttracker.ui.screens.OnboardingScreen
+import com.example.planttracker.ui.screens.PlantDetailScreen
+import com.example.planttracker.ui.screens.PlantFormScreen
+import com.example.planttracker.ui.screens.PlantListScreen
+import com.example.planttracker.ui.screens.SettingsScreen
+
+/** Every screen in the app, with the title shown in the top app bar. */
+enum class PlantScreen(@StringRes val title: Int) {
+    Onboarding(title = R.string.app_name),
+    PlantList(title = R.string.plant_list_title),
+    PlantDetail(title = R.string.plant_detail_title),
+    PlantForm(title = R.string.plant_form_title),
+    CareLog(title = R.string.care_log_title),
+    Settings(title = R.string.settings_title),
+    Camera(title = R.string.camera_title)
+}
+
+/** Name of the plant id in routes such as "PlantDetail/3". */
+private const val PLANT_ID = "plantId"
+
+/** Id passed to the form when the plant is new. Room ids start at 1, so 0 is never a real plant. */
+const val NEW_PLANT_ID = 0
+
+/** Top app bar that shows the screen title, and a Back button when there is a previous screen. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlantTrackerAppBar(
+    currentScreen: PlantScreen,
+    canNavigateBack: Boolean,
+    navigateUp: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TopAppBar(
+        title = { Text(stringResource(currentScreen.title)) },
+        navigationIcon = {
+            if (canNavigateBack) {
+                TextButton(onClick = navigateUp) {
+                    Text(stringResource(R.string.back))
+                }
+            }
+        },
+        modifier = modifier
+    )
+}
+
+/** Holds the app bar and the NavHost. Screens get callbacks, never the NavController itself. */
+@Composable
+fun PlantTrackerApp(
+    navController: NavHostController = rememberNavController()
+) {
+    // Work out the current screen from the route. "PlantDetail/{plantId}" becomes "PlantDetail".
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val route = backStackEntry?.destination?.route ?: PlantScreen.Onboarding.name
+    val currentScreen = PlantScreen.valueOf(route.substringBefore("/"))
+
+    // The plant id is the only value passed between screens.
+    val plantIdArgument = listOf(navArgument(PLANT_ID) { type = NavType.IntType })
+
+    Scaffold(
+        topBar = {
+            // Onboarding fills the whole screen, so it has no app bar.
+            if (currentScreen != PlantScreen.Onboarding) {
+                PlantTrackerAppBar(
+                    currentScreen = currentScreen,
+                    canNavigateBack = navController.previousBackStackEntry != null,
+                    navigateUp = { navController.navigateUp() }
+                )
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = PlantScreen.Onboarding.name,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(route = PlantScreen.Onboarding.name) {
+                OnboardingScreen(
+                    onGetStartedClicked = {
+                        // Clear the back stack so that Back on the plant list leaves the app.
+                        navController.navigate(PlantScreen.PlantList.name) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                        }
+                    }
+                )
+            }
+            composable(route = PlantScreen.PlantList.name) {
+                PlantListScreen(
+                    onPlantClicked = { plantId ->
+                        navController.navigate("${PlantScreen.PlantDetail.name}/$plantId")
+                    },
+                    onAddPlantClicked = {
+                        navController.navigate("${PlantScreen.PlantForm.name}/$NEW_PLANT_ID")
+                    },
+                    onSettingsClicked = { navController.navigate(PlantScreen.Settings.name) }
+                )
+            }
+            composable(
+                route = "${PlantScreen.PlantDetail.name}/{$PLANT_ID}",
+                arguments = plantIdArgument
+            ) { entry ->
+                val plantId = entry.arguments?.getInt(PLANT_ID) ?: NEW_PLANT_ID
+                PlantDetailScreen(
+                    onEditClicked = {
+                        navController.navigate("${PlantScreen.PlantForm.name}/$plantId")
+                    },
+                    onCareLogClicked = {
+                        navController.navigate("${PlantScreen.CareLog.name}/$plantId")
+                    },
+                    onTakePhotoClicked = {
+                        navController.navigate("${PlantScreen.Camera.name}/$plantId")
+                    }
+                )
+            }
+            composable(
+                route = "${PlantScreen.PlantForm.name}/{$PLANT_ID}",
+                arguments = plantIdArgument
+            ) {
+                PlantFormScreen(
+                    onSaveClicked = { navController.popBackStack() },
+                    onCancelClicked = { navController.popBackStack() }
+                )
+            }
+            composable(
+                route = "${PlantScreen.CareLog.name}/{$PLANT_ID}",
+                arguments = plantIdArgument
+            ) {
+                CareLogScreen()
+            }
+            composable(route = PlantScreen.Settings.name) {
+                SettingsScreen(
+                    onShowIntroductionClicked = {
+                        navController.navigate(PlantScreen.Onboarding.name)
+                    }
+                )
+            }
+            composable(
+                route = "${PlantScreen.Camera.name}/{$PLANT_ID}",
+                arguments = plantIdArgument
+            ) {
+                CameraScreen(
+                    onCaptureClicked = { navController.popBackStack() },
+                    onCancelClicked = { navController.popBackStack() }
+                )
+            }
+        }
+    }
+}
