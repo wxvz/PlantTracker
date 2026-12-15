@@ -2,10 +2,13 @@ package com.example.planttracker.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,7 +47,7 @@ private const val PLANT_ID = "plantId"
 /** Id passed to the form when the plant is new. Room ids start at 1, so 0 is never a real plant. */
 const val NEW_PLANT_ID = 0
 
-/** Top app bar that shows the screen title, and a Back button when there is a previous screen. */
+/** Top app bar that shows the screen title, and a back arrow when there is a previous screen. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantTrackerAppBar(
@@ -57,8 +60,11 @@ fun PlantTrackerAppBar(
         title = { Text(stringResource(currentScreen.title)) },
         navigationIcon = {
             if (canNavigateBack) {
-                TextButton(onClick = navigateUp) {
-                    Text(stringResource(R.string.back))
+                IconButton(onClick = navigateUp) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.back)
+                    )
                 }
             }
         },

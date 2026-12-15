@@ -2,6 +2,7 @@ package com.example.planttracker
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.junit.Rule
@@ -42,7 +43,7 @@ class NavigationTest {
         tap("Get started")
         tap("Open plant")
         tap("Care log")
-        tap("Back")
+        composeTestRule.onNodeWithContentDescription("Back").performClick()
         assertShown("Edit plant")
     }
 }
