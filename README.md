@@ -1,8 +1,8 @@
 # PlantTracker
 
-An Android app for looking after houseplants. It will help you see which plants need water, check whether a spot is bright enough, and keep photos of how your plants grow.
+An Android app for looking after houseplants. It helps you see which plants need water, check whether a spot is bright enough, keep photos of how your plants grow, and get a reminder when one needs water.
 
-**Status:** in development. You can add plants, log their care, check the light and change the theme. The camera and the watering reminders are not built yet.
+**Status:** in development. All the features below are built. The prototype link and screenshots are still to come.
 
 ## Prototype
 
@@ -15,11 +15,12 @@ The link will be added when the prototype is published.
 - [x] Plant list that shows when each plant needs water
 - [x] Add, view, edit and delete plants
 - [x] Care log for each plant
-- [ ] Plant photos taken with CameraX
+- [x] Plant photos taken with CameraX, shown with their dates on the plant page
 - [x] Light sensor check for a plant's spot
 - [x] Shake the phone to log a watering
-- [x] Settings for a light or dark theme, and to see the introduction again
-- [ ] Reminders for overdue plants with WorkManager
+- [x] Settings for reminders, a light or dark theme, and to see the introduction again
+- [x] Daily reminder for plants that need water, with WorkManager
+- [x] Weekly cleanup of photos that are no longer used
 
 ## Built with
 
@@ -27,6 +28,15 @@ The link will be added when the prototype is published.
 - Material 3
 - Navigation Compose
 - Room
+- CameraX
+- WorkManager
+
+## Permissions
+
+The app asks for these only when they are needed, and everything else still works if you say no.
+
+- **Camera:** to take a photo of a plant
+- **Notifications:** to show watering reminders on Android 13 or newer
 
 ## Run the app
 
@@ -65,7 +75,8 @@ All paths are inside `app/src/main/java/com/example/planttracker/`.
 
 | Folder | Contents |
 |---|---|
-| `data/` | Room entities, DAOs, database, repository, settings, and the watering and light rules |
+| `data/` | Room entities, DAOs, database, repository, settings, photo files, and the watering and light rules |
 | `ui/` | Navigation, the top app bar, ViewModels and sensors |
-| `ui/screens/` | One file for each screen |
+| `ui/screens/` | The screens and the larger parts they use |
 | `ui/theme/` | Material 3 colours and text styles |
+| `work/` | The daily reminder and the weekly photo cleanup |
