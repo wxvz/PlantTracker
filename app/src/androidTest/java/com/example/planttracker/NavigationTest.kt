@@ -55,7 +55,7 @@ class NavigationTest {
     fun cancelOnForm_returnsToPlantList() {
         tap("Get started")
         composeTestRule.onNodeWithContentDescription("Add plant").performClick()
-        assertShown("Add or edit plant")
+        assertShown("Where it lives")
         tap("Cancel")
         assertShown("My plants")
     }

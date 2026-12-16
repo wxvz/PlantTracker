@@ -1,6 +1,7 @@
 package com.example.planttracker.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -12,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -38,7 +40,7 @@ enum class PlantScreen(@StringRes val title: Int) {
     Onboarding(title = R.string.app_name),
     PlantList(title = R.string.plant_list_title),
     PlantDetail(title = R.string.plant_detail_title),
-    PlantForm(title = R.string.plant_form_title),
+    PlantForm(title = R.string.edit_plant),
     CareLog(title = R.string.care_log_title),
     Settings(title = R.string.settings_title),
     Camera(title = R.string.camera_title)
@@ -58,13 +60,14 @@ const val NEW_PLANT_ID = 0
 @Composable
 fun PlantTrackerAppBar(
     currentScreen: PlantScreen,
+    title: String,
     canNavigateBack: Boolean,
     navigateUp: () -> Unit,
     onSettingsClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     TopAppBar(
-        title = { Text(stringResource(currentScreen.title)) },
+        title = { Text(title) },
         navigationIcon = {
             if (canNavigateBack) {
                 IconButton(onClick = navigateUp) {
@@ -99,6 +102,14 @@ fun PlantTrackerApp(
     val route = backStackEntry?.destination?.route ?: PlantScreen.Onboarding.name
     val currentScreen = PlantScreen.valueOf(route.substringBefore("/"))
 
+    // The form is used for new plants and for editing, so its title depends on the plant id.
+    val openPlantId = backStackEntry?.arguments?.getInt(PLANT_ID)
+    val title = if (currentScreen == PlantScreen.PlantForm && openPlantId == NEW_PLANT_ID) {
+        R.string.add_plant
+    } else {
+        currentScreen.title
+    }
+
     // The plant id is the only value passed between screens.
     val plantIdArgument = listOf(navArgument(PLANT_ID) { type = NavType.IntType })
 
@@ -108,6 +119,7 @@ fun PlantTrackerApp(
             if (currentScreen != PlantScreen.Onboarding) {
                 PlantTrackerAppBar(
                     currentScreen = currentScreen,
+                    title = stringResource(title),
                     canNavigateBack = navController.previousBackStackEntry != null,
                     navigateUp = { navController.navigateUp() },
                     onSettingsClicked = { navController.navigate(PlantScreen.Settings.name) }
@@ -118,7 +130,10 @@ fun PlantTrackerApp(
         NavHost(
             navController = navController,
             startDestination = PlantScreen.Onboarding.name,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier
+                .padding(innerPadding)
+                // Tells the screens that this space is already used, so it is not added twice.
+                .consumeWindowInsets(innerPadding)
         ) {
             composable(route = PlantScreen.Onboarding.name) {
                 OnboardingScreen(
@@ -163,9 +178,24 @@ fun PlantTrackerApp(
             composable(
                 route = "${PlantScreen.PlantForm.name}/{$PLANT_ID}",
                 arguments = plantIdArgument
-            ) {
+            ) { entry ->
+                val plantId = entry.arguments?.getInt(PLANT_ID) ?: NEW_PLANT_ID
+                val viewModel: PlantFormViewModel =
+                    viewModel(factory = PlantFormViewModel.factory(plantId))
+                val uiState by viewModel.uiState.collectAsState()
+
+                // Close the form only after the plant is safely in the database.
+                LaunchedEffect(uiState.isSaved) {
+                    if (uiState.isSaved) navController.popBackStack()
+                }
+
                 PlantFormScreen(
-                    onSaveClicked = { navController.popBackStack() },
+                    uiState = uiState,
+                    onNameChanged = viewModel::onNameChanged,
+                    onLocationChanged = viewModel::onLocationChanged,
+                    onLightNeedChanged = viewModel::onLightNeedChanged,
+                    onWaterEveryDaysChanged = viewModel::onWaterEveryDaysChanged,
+                    onSaveClicked = viewModel::save,
                     onCancelClicked = { navController.popBackStack() }
                 )
             }

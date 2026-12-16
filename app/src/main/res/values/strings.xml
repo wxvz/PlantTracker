@@ -4,7 +4,6 @@
     <!-- Screen titles shown in the top app bar -->
     <string name="plant_list_title">My plants</string>
     <string name="plant_detail_title">Plant</string>
-    <string name="plant_form_title">Add or edit plant</string>
     <string name="care_log_title">Care log</string>
     <string name="settings_title">Settings</string>
     <string name="camera_title">Take photo</string>
@@ -33,4 +32,16 @@
         <item quantity="one">Overdue by %d day</item>
         <item quantity="other">Overdue by %d days</item>
     </plurals>
+
+    <!-- Plant form -->
+    <string name="name_label">Name</string>
+    <string name="name_error">Enter a name</string>
+    <string name="location_label">Where it lives</string>
+    <string name="location_error">Enter where the plant lives</string>
+    <string name="water_every_label">Water every (days)</string>
+    <string name="water_every_error">Enter a whole number from 1 to %d</string>
+    <string name="light_need_label">Light need</string>
+    <string name="light_low">Low</string>
+    <string name="light_medium">Medium</string>
+    <string name="light_bright">Bright</string>
 </resources>
