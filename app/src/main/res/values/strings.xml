@@ -58,4 +58,17 @@
     <string name="delete_plant_question">Delete %s?</string>
     <string name="delete_plant_message">This also deletes its care log and photos. You cannot undo this.</string>
     <string name="delete">Delete</string>
+
+    <!-- Care log -->
+    <string name="no_entries">Nothing logged yet. Tap Add entry to log some care.</string>
+    <string name="add_entry">Add entry</string>
+    <string name="edit_entry">Edit entry</string>
+    <string name="delete_entry">Delete entry</string>
+    <string name="delete_entry_question">Delete this entry?</string>
+    <string name="delete_entry_message">You cannot undo this.</string>
+    <string name="note_label">Note (optional)</string>
+    <string name="care_water">Watered</string>
+    <string name="care_feed">Fed</string>
+    <string name="care_repot">Repotted</string>
+    <string name="care_photo">Photo</string>
 </resources>

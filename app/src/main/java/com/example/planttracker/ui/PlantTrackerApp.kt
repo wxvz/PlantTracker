@@ -28,7 +28,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.planttracker.R
 import com.example.planttracker.ui.screens.CameraScreen
+import com.example.planttracker.ui.screens.CareEntryDialog
 import com.example.planttracker.ui.screens.CareLogScreen
+import com.example.planttracker.ui.screens.DeleteDialog
 import com.example.planttracker.ui.screens.OnboardingScreen
 import com.example.planttracker.ui.screens.PlantDetailScreen
 import com.example.planttracker.ui.screens.PlantFormScreen
@@ -214,8 +216,35 @@ fun PlantTrackerApp(
             composable(
                 route = "${PlantScreen.CareLog.name}/{$PLANT_ID}",
                 arguments = plantIdArgument
-            ) {
-                CareLogScreen()
+            ) { entry ->
+                val plantId = entry.arguments?.getInt(PLANT_ID) ?: NEW_PLANT_ID
+                val viewModel: CareLogViewModel =
+                    viewModel(factory = CareLogViewModel.factory(plantId))
+                val uiState by viewModel.uiState.collectAsState()
+
+                CareLogScreen(
+                    uiState = uiState,
+                    onAddClicked = viewModel::addEntry,
+                    onEditClicked = viewModel::editEntry,
+                    onDeleteClicked = viewModel::askToDelete
+                )
+                uiState.openEntry?.let { openEntry ->
+                    CareEntryDialog(
+                        entry = openEntry,
+                        onTypeChanged = viewModel::onTypeChanged,
+                        onNoteChanged = viewModel::onNoteChanged,
+                        onSaveClicked = viewModel::saveEntry,
+                        onDismissed = viewModel::closeEntry
+                    )
+                }
+                if (uiState.entryToDelete != null) {
+                    DeleteDialog(
+                        title = stringResource(R.string.delete_entry_question),
+                        message = stringResource(R.string.delete_entry_message),
+                        onConfirmed = viewModel::confirmDelete,
+                        onDismissed = viewModel::cancelDelete
+                    )
+                }
             }
             composable(route = PlantScreen.Settings.name) {
                 SettingsScreen(
