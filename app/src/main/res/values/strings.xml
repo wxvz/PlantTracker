@@ -81,6 +81,11 @@
     <string name="saving_photo">Saving photo</string>
     <string name="photo_failed">The photo could not be saved. Please try again.</string>
 
+    <!-- Photos on the plant page -->
+    <string name="photos">Photos</string>
+    <string name="no_photos">No photos yet. Tap Take photo to add one.</string>
+    <string name="photo_taken_on">Photo taken on %1$s</string>
+
     <!-- Settings -->
     <string name="theme">Theme</string>
     <string name="theme_system">System</string>

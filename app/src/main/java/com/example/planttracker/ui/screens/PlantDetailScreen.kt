@@ -85,7 +85,8 @@ fun PlantDetailScreen(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(vertical = 16.dp)
+                    .padding(vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 PlantActions(
                     onMarkWateredClicked = onMarkWateredClicked,
@@ -94,6 +95,7 @@ fun PlantDetailScreen(
                     onTakePhotoClicked = onTakePhotoClicked,
                     onDeleteClicked = { isDeleteDialogOpen = true }
                 )
+                PhotoTimeline(photos = uiState.photos)
             }
         }
     } else {
@@ -113,6 +115,7 @@ fun PlantDetailScreen(
                 onTakePhotoClicked = onTakePhotoClicked,
                 onDeleteClicked = { isDeleteDialogOpen = true }
             )
+            PhotoTimeline(photos = uiState.photos)
         }
     }
 

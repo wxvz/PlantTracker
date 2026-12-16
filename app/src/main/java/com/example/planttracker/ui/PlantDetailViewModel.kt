@@ -28,6 +28,10 @@ data class PlantDetailUiState(
     val lastWatered: Long?
         // The entries are newest first, so the first watering is the latest.
         get() = entries?.firstOrNull { it.type == CareType.WATER }?.date
+
+    /** The entries that have a photo, newest first. */
+    val photos: List<CareEntry>
+        get() = entries.orEmpty().filter { it.photoPath != null }
 }
 
 /** Keeps one plant's page up to date, and handles watering and deleting it. */
