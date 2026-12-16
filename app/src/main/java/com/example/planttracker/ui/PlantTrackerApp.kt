@@ -278,9 +278,22 @@ fun PlantTrackerApp(
             composable(
                 route = "${PlantScreen.Camera.name}/{$PLANT_ID}",
                 arguments = plantIdArgument
-            ) {
+            ) { entry ->
+                val plantId = entry.arguments?.getInt(PLANT_ID) ?: NEW_PLANT_ID
+                val viewModel: CameraViewModel =
+                    viewModel(factory = CameraViewModel.factory(plantId))
+                val uiState by viewModel.uiState.collectAsState()
+
+                // Go back to the plant once the photo is saved.
+                LaunchedEffect(uiState.isSaved) {
+                    if (uiState.isSaved) navController.popBackStack()
+                }
+
                 CameraScreen(
-                    onCaptureClicked = { navController.popBackStack() },
+                    uiState = uiState,
+                    onCaptureStarted = viewModel::onCaptureStarted,
+                    onPhotoTaken = viewModel::onPhotoTaken,
+                    onCaptureFailed = viewModel::onCaptureFailed,
                     onCancelClicked = { navController.popBackStack() }
                 )
             }

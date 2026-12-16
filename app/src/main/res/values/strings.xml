@@ -73,6 +73,14 @@
     <string name="care_repot">Repotted</string>
     <string name="care_photo">Photo</string>
 
+    <!-- Camera -->
+    <string name="camera_explanation">PlantTracker needs the camera to take photos of your plants.</string>
+    <string name="camera_denied">The camera is not allowed, so photos cannot be taken. You can allow it in the phone\'s settings.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="no_camera">This phone has no camera, so photos cannot be taken.</string>
+    <string name="saving_photo">Saving photo</string>
+    <string name="photo_failed">The photo could not be saved. Please try again.</string>
+
     <!-- Settings -->
     <string name="theme">Theme</string>
     <string name="theme_system">System</string>
