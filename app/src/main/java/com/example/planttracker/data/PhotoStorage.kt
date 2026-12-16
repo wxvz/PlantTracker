@@ -43,3 +43,13 @@ fun loadSmallPhoto(path: String): Bitmap? {
     val options = BitmapFactory.Options().apply { inSampleSize = 4 }
     return BitmapFactory.decodeFile(path, options)
 }
+
+/** Deletes old photos that are not in usedPaths, and returns how many were deleted. */
+fun deleteUnusedPhotos(folder: File, usedPaths: List<String>, olderThan: Long): Int {
+    val usedNames = usedPaths.map { File(it).name }
+    // The folder does not exist until the first photo is taken, and then there is nothing to do.
+    val files = folder.listFiles() ?: return 0
+    return files.count { file ->
+        file.name !in usedNames && file.lastModified() < olderThan && file.delete()
+    }
+}

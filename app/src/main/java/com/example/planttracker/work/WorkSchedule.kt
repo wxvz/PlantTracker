@@ -1,6 +1,7 @@
 package com.example.planttracker.work
 
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
@@ -9,6 +10,7 @@ import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 private const val REMINDER_WORK = "watering_reminder"
+private const val CLEANUP_WORK = "photo_cleanup"
 
 // The daily reminder comes at about 9 in the morning.
 private const val REMINDER_HOUR = 9
@@ -33,6 +35,21 @@ fun startReminders(context: Context) {
 
 fun stopReminders(context: Context) {
     WorkManager.getInstance(context).cancelUniqueWork(REMINDER_WORK)
+}
+
+/** Deletes unused photos once a week. Nobody is waiting for it, so it can wait for a charger. */
+fun schedulePhotoCleanup(context: Context) {
+    val constraints = Constraints.Builder()
+        .setRequiresCharging(true)
+        .build()
+    val weeklyCleanup = PeriodicWorkRequestBuilder<PhotoCleanupWorker>(7, TimeUnit.DAYS)
+        .setConstraints(constraints)
+        .build()
+    WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+        CLEANUP_WORK,
+        ExistingPeriodicWorkPolicy.KEEP,
+        weeklyCleanup
+    )
 }
 
 /** How long it is until the clock next shows this hour, today or tomorrow. */
