@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -11,9 +12,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -47,13 +50,17 @@ private const val PLANT_ID = "plantId"
 /** Id passed to the form when the plant is new. Room ids start at 1, so 0 is never a real plant. */
 const val NEW_PLANT_ID = 0
 
-/** Top app bar that shows the screen title, and a back arrow when there is a previous screen. */
+/**
+ * Top app bar that shows the screen title, and a back arrow when there is a previous screen.
+ * The plant list also gets a button that opens the settings.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantTrackerAppBar(
     currentScreen: PlantScreen,
     canNavigateBack: Boolean,
     navigateUp: () -> Unit,
+    onSettingsClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     TopAppBar(
@@ -64,6 +71,16 @@ fun PlantTrackerAppBar(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.back)
+                    )
+                }
+            }
+        },
+        actions = {
+            if (currentScreen == PlantScreen.PlantList) {
+                IconButton(onClick = onSettingsClicked) {
+                    Icon(
+                        imageVector = Icons.Filled.Settings,
+                        contentDescription = stringResource(R.string.settings_title)
                     )
                 }
             }
@@ -92,7 +109,8 @@ fun PlantTrackerApp(
                 PlantTrackerAppBar(
                     currentScreen = currentScreen,
                     canNavigateBack = navController.previousBackStackEntry != null,
-                    navigateUp = { navController.navigateUp() }
+                    navigateUp = { navController.navigateUp() },
+                    onSettingsClicked = { navController.navigate(PlantScreen.Settings.name) }
                 )
             }
         }
@@ -113,14 +131,16 @@ fun PlantTrackerApp(
                 )
             }
             composable(route = PlantScreen.PlantList.name) {
+                val viewModel: PlantListViewModel = viewModel(factory = PlantListViewModel.Factory)
+                val uiState by viewModel.uiState.collectAsState()
                 PlantListScreen(
+                    uiState = uiState,
                     onPlantClicked = { plantId ->
                         navController.navigate("${PlantScreen.PlantDetail.name}/$plantId")
                     },
                     onAddPlantClicked = {
                         navController.navigate("${PlantScreen.PlantForm.name}/$NEW_PLANT_ID")
-                    },
-                    onSettingsClicked = { navController.navigate(PlantScreen.Settings.name) }
+                    }
                 )
             }
             composable(

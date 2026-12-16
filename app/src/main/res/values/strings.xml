@@ -13,7 +13,6 @@
     <string name="back">Back</string>
     <string name="get_started">Get started</string>
     <string name="add_plant">Add plant</string>
-    <string name="open_plant">Open plant</string>
     <string name="edit_plant">Edit plant</string>
     <string name="take_photo">Take photo</string>
     <string name="save">Save</string>
@@ -22,4 +21,16 @@
     <string name="show_introduction">Show introduction again</string>
 
     <string name="onboarding_message">Know when each plant needs water, check if a spot is bright enough, and keep photos of how your plants grow.</string>
+
+    <!-- Plant list -->
+    <string name="no_plants">No plants yet. Tap Add plant to add your first one.</string>
+    <string name="water_today">Water today</string>
+    <plurals name="water_in_days">
+        <item quantity="one">Water in %d day</item>
+        <item quantity="other">Water in %d days</item>
+    </plurals>
+    <plurals name="overdue_by_days">
+        <item quantity="one">Overdue by %d day</item>
+        <item quantity="other">Overdue by %d days</item>
+    </plurals>
 </resources>

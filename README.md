@@ -2,7 +2,7 @@
 
 An Android app for looking after houseplants. It will help you see which plants need water, check whether a spot is bright enough, and keep photos of how your plants grow.
 
-**Status:** in development. The screens are placeholders that you can move between, and the database is in place but not yet connected to them.
+**Status:** in development. The plant list reads from the database. The other screens are still placeholders that you can move between.
 
 ## Prototype
 
@@ -12,6 +12,7 @@ The link will be added when the prototype is published.
 
 - [x] Navigation between all seven screens
 - [x] Room database for plants and care entries
+- [x] Plant list that shows when each plant needs water
 - [ ] Add, view, edit and delete plants
 - [ ] Care log for each plant
 - [ ] Plant photos taken with CameraX
@@ -35,7 +36,13 @@ The link will be added when the prototype is published.
 
 ## Run the tests
 
-Start an emulator first, then run:
+Unit tests run on your computer:
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+The other tests need an emulator running first:
 
 ```bash
 ./gradlew connectedDebugAndroidTest
@@ -43,6 +50,7 @@ Start an emulator first, then run:
 
 | Test file | What it checks |
 |---|---|
+| `WateringScheduleTest` | The number of days until a plant needs water is worked out correctly |
 | `NavigationTest` | The main screens open, and Back and Cancel return to the right place |
 | `PlantDatabaseTest` | Plants can be added, read, changed and deleted, and their care entries are deleted with them |
 
