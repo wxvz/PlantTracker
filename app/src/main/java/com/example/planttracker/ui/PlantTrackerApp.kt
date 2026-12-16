@@ -19,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -39,6 +40,8 @@ import com.example.planttracker.ui.screens.PlantDetailScreen
 import com.example.planttracker.ui.screens.PlantFormScreen
 import com.example.planttracker.ui.screens.PlantListScreen
 import com.example.planttracker.ui.screens.SettingsScreen
+import com.example.planttracker.work.startReminders
+import com.example.planttracker.work.stopReminders
 
 /** Every screen in the app, with the title shown in the top app bar. */
 enum class PlantScreen(@StringRes val title: Int) {
@@ -266,8 +269,15 @@ fun PlantTrackerApp(
                 }
             }
             composable(route = PlantScreen.Settings.name) {
+                val context = LocalContext.current
                 val theme by settings.theme.collectAsState()
+                val areRemindersOn by settings.areRemindersOn.collectAsState()
                 SettingsScreen(
+                    areRemindersOn = areRemindersOn,
+                    onRemindersChanged = { isOn ->
+                        settings.setRemindersOn(isOn)
+                        if (isOn) startReminders(context) else stopReminders(context)
+                    },
                     theme = theme,
                     onThemeChanged = settings::setTheme,
                     onShowIntroductionClicked = {

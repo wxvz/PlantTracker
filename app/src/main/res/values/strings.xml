@@ -87,6 +87,10 @@
     <string name="photo_taken_on">Photo taken on %1$s</string>
 
     <!-- Settings -->
+    <string name="care_reminders">Care reminders</string>
+    <string name="care_reminders_description">Daily check for plants that need water</string>
+    <string name="notifications_denied">Notifications are not allowed, so reminders cannot be shown. You can allow them in the phone\'s settings.</string>
+    <string name="reminder_title">Time to water your plants</string>
     <string name="theme">Theme</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>

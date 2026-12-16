@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 enum class ThemeChoice { SYSTEM, LIGHT, DARK }
 
 private const val THEME = "theme"
+private const val REMINDERS_ON = "reminders_on"
 private const val INTRODUCTION_SEEN = "introduction_seen"
 
 /**
@@ -26,6 +27,15 @@ class UserSettings(context: Context) {
     fun setTheme(theme: ThemeChoice) {
         preferences.edit().putString(THEME, theme.name).apply()
         _theme.value = theme
+    }
+
+    // Off until the user turns it on, because reminders need their permission.
+    private val _areRemindersOn = MutableStateFlow(preferences.getBoolean(REMINDERS_ON, false))
+    val areRemindersOn: StateFlow<Boolean> = _areRemindersOn.asStateFlow()
+
+    fun setRemindersOn(isOn: Boolean) {
+        preferences.edit().putBoolean(REMINDERS_ON, isOn).apply()
+        _areRemindersOn.value = isOn
     }
 
     /** True once the user has tapped Get started, so the introduction only opens the first time. */

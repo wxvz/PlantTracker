@@ -19,3 +19,13 @@ fun daysUntilWater(plant: Plant, lastWatered: Long?, now: Long): Int {
     val dueDay = dayNumber(countFrom) + plant.waterEveryDays
     return (dueDay - dayNumber(now)).toInt()
 }
+
+/** The latest watering of each plant, found by plant id. The waterings must be newest first. */
+fun lastWateredDates(waterings: List<CareEntry>): Map<Int, Long> =
+    waterings.groupBy { it.plantId }.mapValues { (_, entries) -> entries.first().date }
+
+/** The plants that need water today or are overdue. The waterings must be newest first. */
+fun plantsToWater(plants: List<Plant>, waterings: List<CareEntry>, now: Long): List<Plant> {
+    val lastWatered = lastWateredDates(waterings)
+    return plants.filter { plant -> daysUntilWater(plant, lastWatered[plant.id], now) <= 0 }
+}

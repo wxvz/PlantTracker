@@ -9,6 +9,7 @@ import com.example.planttracker.PlantTrackerApplication
 import com.example.planttracker.data.CareType
 import com.example.planttracker.data.Plant
 import com.example.planttracker.data.PlantRepository
+import com.example.planttracker.data.lastWateredDates
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,11 +38,7 @@ class PlantListViewModel(private val repository: PlantRepository) : ViewModel() 
         // Runs again every time a watering is logged, changed or deleted.
         viewModelScope.launch {
             repository.getEntriesOfType(CareType.WATER).collect { waterings ->
-                // The entries are newest first, so the first one for each plant is the latest.
-                val lastWatered = waterings
-                    .groupBy { it.plantId }
-                    .mapValues { (_, entries) -> entries.first().date }
-                _uiState.update { it.copy(lastWatered = lastWatered) }
+                _uiState.update { it.copy(lastWatered = lastWateredDates(waterings)) }
             }
         }
     }
