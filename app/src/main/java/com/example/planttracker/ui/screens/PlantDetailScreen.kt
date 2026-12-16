@@ -1,5 +1,6 @@
 package com.example.planttracker.ui.screens
 
+import android.hardware.Sensor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -19,10 +22,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,7 +36,11 @@ import com.example.planttracker.R
 import com.example.planttracker.data.LightNeed
 import com.example.planttracker.data.Plant
 import com.example.planttracker.data.daysUntilWater
+import com.example.planttracker.data.isBrightEnough
+import com.example.planttracker.data.minimumLux
 import com.example.planttracker.ui.PlantDetailUiState
+import com.example.planttracker.ui.SensorReadings
+import com.example.planttracker.ui.hasSensor
 import com.example.planttracker.ui.isLandscape
 import com.example.planttracker.ui.theme.PlantTrackerTheme
 
@@ -66,9 +75,11 @@ fun PlantDetailScreen(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(vertical = 16.dp)
+                    .padding(vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 PlantInformation(uiState.plant, uiState.lastWatered)
+                LightCard(lightNeed = uiState.plant.lightNeed)
             }
             Column(
                 modifier = Modifier
@@ -94,6 +105,7 @@ fun PlantDetailScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             PlantInformation(uiState.plant, uiState.lastWatered)
+            LightCard(lightNeed = uiState.plant.lightNeed)
             PlantActions(
                 onMarkWateredClicked = onMarkWateredClicked,
                 onEditClicked = onEditClicked,
@@ -149,6 +161,48 @@ private fun PlantInformation(plant: Plant, lastWatered: Long?, modifier: Modifie
                 }
             )
         )
+    }
+}
+
+/** Uses the light sensor to show whether the phone's spot is bright enough for the plant. */
+@Composable
+private fun LightCard(lightNeed: LightNeed, modifier: Modifier = Modifier) {
+    val hasLightSensor = hasSensor(LocalContext.current, Sensor.TYPE_LIGHT)
+    // Null until the sensor sends its first reading.
+    var lux by remember { mutableStateOf<Float?>(null) }
+    SensorReadings(Sensor.TYPE_LIGHT) { values -> lux = values[0] }
+
+    Card(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.light_here_now),
+                style = MaterialTheme.typography.titleMedium
+            )
+            val reading = lux
+            if (!hasLightSensor) {
+                Text(stringResource(R.string.no_light_sensor))
+            } else if (reading == null) {
+                Text(stringResource(R.string.waiting_for_light))
+            } else {
+                // A full bar means the plant gets all the light it needs.
+                LinearProgressIndicator(
+                    progress = { (reading / minimumLux(lightNeed)).coerceAtMost(1f) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    stringResource(
+                        if (isBrightEnough(reading, lightNeed)) {
+                            R.string.bright_enough
+                        } else {
+                            R.string.too_dark
+                        }
+                    )
+                )
+            }
+        }
     }
 }
 

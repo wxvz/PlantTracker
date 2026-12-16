@@ -71,4 +71,11 @@
     <string name="care_feed">Fed</string>
     <string name="care_repot">Repotted</string>
     <string name="care_photo">Photo</string>
+
+    <!-- Light check -->
+    <string name="light_here_now">Light here now</string>
+    <string name="bright_enough">Bright enough for this plant</string>
+    <string name="too_dark">Too dark for this plant</string>
+    <string name="waiting_for_light">Waiting for the light sensor</string>
+    <string name="no_light_sensor">This phone has no light sensor, so the light cannot be checked.</string>
 </resources>
