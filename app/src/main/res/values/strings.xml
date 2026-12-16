@@ -44,4 +44,18 @@
     <string name="light_low">Low</string>
     <string name="light_medium">Medium</string>
     <string name="light_bright">Bright</string>
+
+    <!-- Plant page -->
+    <plurals name="water_every_days">
+        <item quantity="one">Water every day</item>
+        <item quantity="other">Water every %d days</item>
+    </plurals>
+    <string name="needs_low_light">Needs low light</string>
+    <string name="needs_medium_light">Needs medium light</string>
+    <string name="needs_bright_light">Needs bright light</string>
+    <string name="mark_watered">Mark watered</string>
+    <string name="delete_plant">Delete plant</string>
+    <string name="delete_plant_question">Delete %s?</string>
+    <string name="delete_plant_message">This also deletes its care log and photos. You cannot undo this.</string>
+    <string name="delete">Delete</string>
 </resources>

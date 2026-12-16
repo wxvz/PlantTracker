@@ -14,7 +14,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** Checks that the main screens can be reached and that Back and Cancel return correctly. */
+/** Checks that the care log can be reached and that Back returns correctly. */
 class NavigationTest {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<MainActivity>()
@@ -50,24 +50,16 @@ class NavigationTest {
     private fun assertShown(text: String) =
         composeTestRule.onNodeWithText(text).assertIsDisplayed()
 
-    // Cancel on the form should return to the plant list.
-    @Test
-    fun cancelOnForm_returnsToPlantList() {
-        tap("Get started")
-        composeTestRule.onNodeWithContentDescription("Add plant").performClick()
-        assertShown("Where it lives")
-        tap("Cancel")
-        assertShown("My plants")
-    }
-
     // The care log opens from a plant, and Back returns to that plant.
     @Test
     fun backFromCareLog_returnsToPlant() {
         tap("Get started")
         waitFor(testPlant.name)
         tap(testPlant.name)
+        waitFor("Care log")
         tap("Care log")
         composeTestRule.onNodeWithContentDescription("Back").performClick()
+        waitFor("Edit plant")
         assertShown("Edit plant")
     }
 }

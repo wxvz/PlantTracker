@@ -163,7 +163,18 @@ fun PlantTrackerApp(
                 arguments = plantIdArgument
             ) { entry ->
                 val plantId = entry.arguments?.getInt(PLANT_ID) ?: NEW_PLANT_ID
+                val viewModel: PlantDetailViewModel =
+                    viewModel(factory = PlantDetailViewModel.factory(plantId))
+                val uiState by viewModel.uiState.collectAsState()
+
+                // Go back to the list once the plant has been deleted.
+                LaunchedEffect(uiState.isDeleted) {
+                    if (uiState.isDeleted) navController.popBackStack()
+                }
+
                 PlantDetailScreen(
+                    uiState = uiState,
+                    onMarkWateredClicked = viewModel::markWatered,
                     onEditClicked = {
                         navController.navigate("${PlantScreen.PlantForm.name}/$plantId")
                     },
@@ -172,7 +183,8 @@ fun PlantTrackerApp(
                     },
                     onTakePhotoClicked = {
                         navController.navigate("${PlantScreen.Camera.name}/$plantId")
-                    }
+                    },
+                    onDeleteConfirmed = viewModel::deletePlant
                 )
             }
             composable(
