@@ -44,7 +44,7 @@ class PlantCrudTest {
     @Test
     fun plant_canBeAddedEditedAndDeleted() {
         // Add
-        composeTestRule.onNodeWithText("Get started").performClick()
+        composeTestRule.skipIntroduction()
         composeTestRule.onNodeWithContentDescription("Add plant").performClick()
         composeTestRule.onNodeWithText("Name").performTextInput(FIRST_NAME)
         composeTestRule.onNodeWithText("Where it lives").performTextInput("Kitchen")

@@ -29,6 +29,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.planttracker.R
+import com.example.planttracker.data.UserSettings
 import com.example.planttracker.ui.screens.CameraScreen
 import com.example.planttracker.ui.screens.CareEntryDialog
 import com.example.planttracker.ui.screens.CareLogScreen
@@ -99,11 +100,18 @@ fun PlantTrackerAppBar(
 /** Holds the app bar and the NavHost. Screens get callbacks, never the NavController itself. */
 @Composable
 fun PlantTrackerApp(
+    settings: UserSettings,
     navController: NavHostController = rememberNavController()
 ) {
+    // The introduction only opens by itself the first time. remember keeps this from changing
+    // while the app is open.
+    val startScreen = remember {
+        if (settings.isIntroductionSeen()) PlantScreen.PlantList else PlantScreen.Onboarding
+    }
+
     // Work out the current screen from the route. "PlantDetail/{plantId}" becomes "PlantDetail".
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val route = backStackEntry?.destination?.route ?: PlantScreen.Onboarding.name
+    val route = backStackEntry?.destination?.route ?: startScreen.name
     val currentScreen = PlantScreen.valueOf(route.substringBefore("/"))
 
     // The form is used for new plants and for editing, so its title depends on the plant id.
@@ -133,7 +141,7 @@ fun PlantTrackerApp(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = PlantScreen.Onboarding.name,
+            startDestination = startScreen.name,
             modifier = Modifier
                 .padding(innerPadding)
                 // Tells the screens that this space is already used, so it is not added twice.
@@ -142,6 +150,7 @@ fun PlantTrackerApp(
             composable(route = PlantScreen.Onboarding.name) {
                 OnboardingScreen(
                     onGetStartedClicked = {
+                        settings.setIntroductionSeen()
                         // Clear the back stack so that Back on the plant list leaves the app.
                         navController.navigate(PlantScreen.PlantList.name) {
                             popUpTo(navController.graph.id) { inclusive = true }
@@ -257,7 +266,10 @@ fun PlantTrackerApp(
                 }
             }
             composable(route = PlantScreen.Settings.name) {
+                val theme by settings.theme.collectAsState()
                 SettingsScreen(
+                    theme = theme,
+                    onThemeChanged = settings::setTheme,
                     onShowIntroductionClicked = {
                         navController.navigate(PlantScreen.Onboarding.name)
                     }

@@ -73,6 +73,12 @@
     <string name="care_repot">Repotted</string>
     <string name="care_photo">Photo</string>
 
+    <!-- Settings -->
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
     <!-- Light check -->
     <string name="light_here_now">Light here now</string>
     <string name="bright_enough">Bright enough for this plant</string>

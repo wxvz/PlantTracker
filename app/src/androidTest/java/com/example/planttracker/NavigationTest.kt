@@ -53,7 +53,7 @@ class NavigationTest {
     // The care log opens from a plant, and Back returns to that plant.
     @Test
     fun backFromCareLog_returnsToPlant() {
-        tap("Get started")
+        composeTestRule.skipIntroduction()
         waitFor(testPlant.name)
         tap(testPlant.name)
         waitFor("Care log")
