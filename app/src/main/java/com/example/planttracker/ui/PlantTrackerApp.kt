@@ -1,5 +1,6 @@
 package com.example.planttracker.ui
 
+import android.hardware.Sensor
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -168,6 +170,14 @@ fun PlantTrackerApp(
                 val viewModel: PlantDetailViewModel =
                     viewModel(factory = PlantDetailViewModel.factory(plantId))
                 val uiState by viewModel.uiState.collectAsState()
+
+                // Shaking the phone does the same as the Mark watered button.
+                val shakeDetector = remember { ShakeDetector() }
+                SensorReadings(Sensor.TYPE_ACCELEROMETER) { values ->
+                    if (shakeDetector.isShake(values, System.currentTimeMillis())) {
+                        viewModel.markWatered()
+                    }
+                }
 
                 // Go back to the list once the plant has been deleted.
                 LaunchedEffect(uiState.isDeleted) {

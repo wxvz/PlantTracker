@@ -220,6 +220,11 @@ private fun PlantActions(
         Button(onClick = onMarkWateredClicked, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.mark_watered))
         }
+        Text(
+            text = stringResource(R.string.shake_hint),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
         OutlinedButton(onClick = onTakePhotoClicked, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.take_photo))
         }
