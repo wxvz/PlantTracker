@@ -89,6 +89,7 @@ fun PlantDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 PlantActions(
+                    isWateredToday = uiState.isWateredToday,
                     onMarkWateredClicked = onMarkWateredClicked,
                     onEditClicked = onEditClicked,
                     onCareLogClicked = onCareLogClicked,
@@ -109,6 +110,7 @@ fun PlantDetailScreen(
             PlantInformation(uiState.plant, uiState.lastWatered)
             LightCard(lightNeed = uiState.plant.lightNeed)
             PlantActions(
+                isWateredToday = uiState.isWateredToday,
                 onMarkWateredClicked = onMarkWateredClicked,
                 onEditClicked = onEditClicked,
                 onCareLogClicked = onCareLogClicked,
@@ -212,6 +214,7 @@ private fun LightCard(lightNeed: LightNeed, modifier: Modifier = Modifier) {
 /** The buttons on the plant page. */
 @Composable
 private fun PlantActions(
+    isWateredToday: Boolean,
     onMarkWateredClicked: () -> Unit,
     onEditClicked: () -> Unit,
     onCareLogClicked: () -> Unit,
@@ -220,8 +223,17 @@ private fun PlantActions(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = onMarkWateredClicked, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.mark_watered))
+        Button(
+            onClick = onMarkWateredClicked,
+            // One watering a day is enough, so the button turns off after it is used.
+            enabled = !isWateredToday,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                stringResource(
+                    if (isWateredToday) R.string.watered_today else R.string.mark_watered
+                )
+            )
         }
         Text(
             text = stringResource(R.string.shake_hint),

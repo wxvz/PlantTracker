@@ -11,6 +11,7 @@ import com.example.planttracker.data.CareEntry
 import com.example.planttracker.data.CareType
 import com.example.planttracker.data.Plant
 import com.example.planttracker.data.PlantRepository
+import com.example.planttracker.data.isSameDay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +29,9 @@ data class PlantDetailUiState(
     val lastWatered: Long?
         // The entries are newest first, so the first watering is the latest.
         get() = entries?.firstOrNull { it.type == CareType.WATER }?.date
+
+    val isWateredToday: Boolean
+        get() = lastWatered?.let { isSameDay(it, System.currentTimeMillis()) } ?: false
 
     /** The entries that have a photo, newest first. */
     val photos: List<CareEntry>
@@ -55,8 +59,10 @@ class PlantDetailViewModel(
         }
     }
 
-    /** Logs a watering for now. */
+    /** Logs a watering for now. Does nothing if the plant was already watered today. */
     fun markWatered() {
+        val state = _uiState.value
+        if (state.entries == null || state.isWateredToday) return
         viewModelScope.launch {
             repository.insertEntry(
                 CareEntry(

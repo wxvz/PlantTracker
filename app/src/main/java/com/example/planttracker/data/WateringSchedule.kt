@@ -10,6 +10,9 @@ private fun dayNumber(time: Long): Long {
     return localTime / MILLIS_PER_DAY
 }
 
+/** True when both times are on the same date. */
+fun isSameDay(first: Long, second: Long): Boolean = dayNumber(first) == dayNumber(second)
+
 /**
  * Days until the plant needs water. 0 means today, and a negative number means it is overdue.
  * A plant that has never been watered is counted from the day it was added.

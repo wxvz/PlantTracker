@@ -54,6 +54,7 @@
     <string name="needs_medium_light">Needs medium light</string>
     <string name="needs_bright_light">Needs bright light</string>
     <string name="mark_watered">Mark watered</string>
+    <string name="watered_today">Watered today</string>
     <string name="shake_hint">You can also shake the phone to log a watering.</string>
     <string name="delete_plant">Delete plant</string>
     <string name="delete_plant_question">Delete %s?</string>
