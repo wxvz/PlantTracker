@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 /** Reads and writes the "care_entries" table. */
 @Dao
 interface CareEntryDao {
+    // Room writes the SQL for these three. They are suspend functions so they run off the main thread.
     @Insert
     suspend fun insert(entry: CareEntry)
 

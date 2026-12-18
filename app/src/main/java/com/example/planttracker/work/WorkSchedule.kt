@@ -33,6 +33,7 @@ fun startReminders(context: Context) {
     workManager.enqueue(OneTimeWorkRequestBuilder<WateringReminderWorker>().build())
 }
 
+/** Cancels the daily check when the user turns reminders off. */
 fun stopReminders(context: Context) {
     WorkManager.getInstance(context).cancelUniqueWork(REMINDER_WORK)
 }

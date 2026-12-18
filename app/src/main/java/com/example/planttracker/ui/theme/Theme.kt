@@ -1,6 +1,5 @@
 package com.example.planttracker.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +32,11 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+/**
+ * The app's Material 3 theme, kept as the template made it. On Android 12 and newer the colours
+ * come from the phone's wallpaper; older phones use the fixed colours above.
+ * [darkTheme] comes from the theme choice in Settings.
+ */
 @Composable
 fun PlantTrackerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

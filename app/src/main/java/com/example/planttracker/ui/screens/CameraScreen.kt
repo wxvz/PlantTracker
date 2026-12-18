@@ -50,6 +50,7 @@ import com.example.planttracker.ui.CameraUiState
 import com.example.planttracker.ui.isLandscape
 import com.example.planttracker.ui.theme.PlantTrackerTheme
 
+/** True when the user has already allowed the camera. */
 private fun hasCameraPermission(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
         PackageManager.PERMISSION_GRANTED
@@ -230,6 +231,7 @@ private fun CameraView(controller: LifecycleCameraController, modifier: Modifier
     )
 }
 
+/** Capture and Cancel, with a message above them if a photo could not be saved. */
 @Composable
 private fun CameraButtons(
     uiState: CameraUiState,
