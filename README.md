@@ -2,11 +2,11 @@
 
 An Android app for looking after houseplants. It helps you see which plants need water, check whether a spot is bright enough, keep photos of how your plants grow, and get a reminder when one needs water.
 
-**Status:** all the features below are built and tested on an emulator. The prototype link and screenshots are still to come.
+**Status:** all the features below are built and tested on an emulator. The clickable prototype is linked below.
 
 ## Prototype
 
-The link will be added when the prototype is published.
+The clickable prototype was made in Penpot and opens without signing in: [view the prototype](https://design.penpot.app/?screen=viewer&file-id=250bbed6-231d-8173-8009-1eda1624b7fd&page-id=250bbed6-231d-8173-8009-1eda1624b7fe&section=interactions&index=10&share-id=a1fe25e0-c4f3-4457-a14e-6eece6852038)
 
 ## Features
 
